@@ -5,7 +5,7 @@ import { verifyUser } from '../middlewares/middleware.js'
 
 const usersRoute = express.Router()
 
-usersRoute.get("/all",usersController)
+usersRoute.get("/getme",verifyUser,usersController)
 usersRoute.put("/update",verifyUser,updateUserController)
 
 export {usersRoute}

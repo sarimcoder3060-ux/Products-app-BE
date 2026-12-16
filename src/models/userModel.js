@@ -12,7 +12,7 @@ const userSchema = new mongoose.Schema({
         unique:true
      },
      password: {
-        type: String,
+        type:String,
         required:true
      },
      age:{
@@ -24,8 +24,11 @@ const userSchema = new mongoose.Schema({
       type:Boolean,
       default: false
      },
-     forgotPassword:String
-
+     role:{
+      type:String,
+      default:"user"
+     },
+    
 },{timestamps:true})
 
 const User = mongoose.model("user",userSchema)

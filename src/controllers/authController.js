@@ -16,8 +16,6 @@ const signupController = async(req,res) => {
     
     const otp = uuidv4().slice(0,4)
 
-   const hashedPassword = await bcrypt.hash("data.password", 10);
-   user.password = hashedPassword
    user.otp = otp
    user.otpExpiry = Date.now() + 300000
      await user.save()
@@ -47,7 +45,7 @@ const resendOtpController = async(req,res) => {
          const user = await User.findOne({email:data.email})
 
          if(!user){
-               return res.status(404).status({
+               return res.status(404).json({
                     "status":"false",
                     "message":"user not found"
                 })
@@ -82,16 +80,26 @@ const loginController = async(req,res) => {
         const data = req.body
 
          const user = await User.findOne({email:data.email})
+
+         
+         
      
          if(!user){
            return res.status(404).json({
                 "status":"false",
-                "message":"Invalid credintials"
+                "message":"Invalid credintialsss"
             })
          }
 
-         if(user.password != data.password){
-            res.status(400).json({
+   
+
+        //  const isMatchedPassword = await bcrypt.compare(data.password, user.password);
+
+        // console.log(isMatchedPassword);
+                 
+
+         if(data.password != user.password){
+           return res.status(400).json({
             "status":"false",
             "message":"Invalid credintials",
         })

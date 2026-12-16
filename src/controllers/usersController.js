@@ -6,10 +6,21 @@ dotenv.config()
 
 const usersController = async (req,res) => {
        try {
-        const allUsers = await User.find()
+           
+       const currentUser = req.user
+       const user = await User.findOne({email:currentUser.email})
+        
+
+       if(!user){
+            return  res.status(404).json({
+        "status": "false",
+        "message": "user not found"
+       })
+       }
+
        res.status(200).json({
         "status": "true",
-        "users": allUsers
+        "users": user
        })
        } catch (error) {
          res.status(400).json({

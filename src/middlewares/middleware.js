@@ -1,4 +1,6 @@
 import jwt from 'jsonwebtoken'
+import User from '../models/userModel.js';
+
 
 
 const verifyUser = async(req,res,next) => {
@@ -30,4 +32,34 @@ const verifyUser = async(req,res,next) => {
     }
 }
 
-export {verifyUser}
+
+const adminAuthority = async(req,res,next) => {
+     try {
+        
+        const currentUser = req.user
+        
+        const user = await User.findOne({email:currentUser.email})
+        
+
+        if(user.role != "admin"){
+            res.status(200).json({
+                "status":"false",
+                "message":"You don't have permissions"
+            })
+        }else{
+            next()
+        }
+        
+         
+        
+
+     } catch (error) {
+         res.status(400).json({
+              "status":"false",
+              "message":error.message
+        })
+     }
+
+}
+
+export {verifyUser,adminAuthority}
