@@ -8,7 +8,7 @@ const usersController = async (req,res) => {
        try {
            
        const currentUser = req.user
-       const user = await User.findOne({email:currentUser.email})
+       const user = await User.findOne({email:currentUser.email}).select("-password -otp -otpExpiry")
         
 
        if(!user){
@@ -33,7 +33,8 @@ const usersController = async (req,res) => {
 const updateUserController = async(req,res,next) => {
        try {
         
-          const updateUser = await User.findByIdAndUpdate(req.user.id, req.body)
+          const { username, age } = req.body
+          await User.findByIdAndUpdate(req.user.id, { username, age }, { runValidators: true })
 
         res.status(200).json({
               "status":"true",
