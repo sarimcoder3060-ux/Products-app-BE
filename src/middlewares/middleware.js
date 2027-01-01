@@ -10,7 +10,7 @@ const verifyUser = async(req,res,next) => {
        
        
        if(!token){
-           res.status(404).json({
+           return res.status(401).json({
                "status":"false",
                "message":"Enter token"
             })

@@ -10,9 +10,11 @@ dotenv.config()
 const signupController = async(req,res) => {
     try {
 
-    let data = req.body
- 
-    const user = new User(data)
+    // role and verification status can't be set by the client
+    const { username, email, password, age } = req.body
+    const hashed = password ? await bcrypt.hash(String(password), 10) : undefined
+
+    const user = new User({ username, email, age, password: hashed })
     
     const otp = uuidv4().slice(0,4)
 
@@ -98,11 +100,22 @@ const loginController = async(req,res) => {
         // console.log(isMatchedPassword);
                  
 
-         if(data.password != user.password){
+         // accounts created earlier have plain text passwords: accept once, then hash
+         const isHashed = user.password.startsWith("$2")
+         const matched = isHashed
+             ? await bcrypt.compare(String(data.password), user.password)
+             : data.password === user.password
+
+         if(!matched){
            return res.status(400).json({
             "status":"false",
             "message":"Invalid credintials",
         })
+         }
+
+         if(!isHashed){
+             user.password = await bcrypt.hash(user.password, 10)
+             await user.save()
          }
 
          const token = jwt.sign({
